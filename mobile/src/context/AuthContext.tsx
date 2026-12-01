@@ -55,6 +55,8 @@ type AuthContextValue = {
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (details: RegisterInput) => Promise<void>;
+  verifyEmail: (email: string, code: string) => Promise<void>;
+  resendVerificationCode: (email: string) => Promise<void>;
   loginWithGoogle: (idToken: string) => Promise<void>;
   loginWithApple: (credentials: AppleCredentials) => Promise<void>;
   logout: () => Promise<void>;
@@ -142,24 +144,45 @@ export function AuthProvider({ children }: AuthProviderProps) {
     [saveSession],
   );
 
-  const register = useCallback(
-    async (details: RegisterInput) => {
-      await apiRequest<{ message: string; user: AuthUser }>(
-        "/auth/register",
-        {
-          method: "POST",
-          body: {
-            fullName: details.fullName.trim(),
-            email: details.email.trim().toLowerCase(),
-            phoneNumber: details.phoneNumber.trim(),
-            password: details.password,
-          },
-        },
-      );
+  const register = useCallback(async (details: RegisterInput) => {
+    await apiRequest<{
+      message: string;
+      user: AuthUser;
+      verificationRequired: boolean;
+    }>("/auth/register", {
+      method: "POST",
+      body: {
+        fullName: details.fullName.trim(),
+        email: details.email.trim().toLowerCase(),
+        phoneNumber: details.phoneNumber.trim(),
+        password: details.password,
+      },
+    });
+  }, []);
 
-      await login(details.email, details.password);
+  const verifyEmail = useCallback(
+    async (email: string, code: string) => {
+      await apiRequest("/auth/verify-email", {
+        method: "POST",
+        body: {
+          email: email.trim().toLowerCase(),
+          code: code.trim(),
+        },
+      });
     },
-    [login],
+    [],
+  );
+
+  const resendVerificationCode = useCallback(
+    async (email: string) => {
+      await apiRequest("/auth/resend-verification", {
+        method: "POST",
+        body: {
+          email: email.trim().toLowerCase(),
+        },
+      });
+    },
+    [],
   );
 
   // Backend social authentication is not implemented yet.
@@ -189,6 +212,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       isAuthenticated: Boolean(user && token),
       login,
       register,
+      verifyEmail,
+      resendVerificationCode,
       loginWithGoogle,
       loginWithApple,
       logout,
@@ -199,6 +224,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       isLoading,
       login,
       register,
+      verifyEmail,
+      resendVerificationCode,
       loginWithGoogle,
       loginWithApple,
       logout,
