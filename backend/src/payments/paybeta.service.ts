@@ -75,7 +75,9 @@ export class PaybetaService {
           ...options,
           headers: {
             ...this.getHeaders(),
-            ...options.headers,
+            ...Object.fromEntries(
+              new Headers(options.headers).entries(),
+            ),
           },
         },
       );
@@ -179,12 +181,11 @@ export class PaybetaService {
   }
 
   // Get available Cable TV providers.
-async getCableProviders(): Promise<PaybetaProvider[]> {
-  return this.request<PaybetaProvider[]>(
-    '/v2/cable/providers',
-  );
-}
-
+  async getCableProviders(): Promise<PaybetaProvider[]> {
+    return this.request<PaybetaProvider[]>(
+      '/v2/cable/providers',
+    );
+  }
 
   // Get available Education providers.
   async getEducationProviders(): Promise<PaybetaProvider[]> {
@@ -192,7 +193,6 @@ async getCableProviders(): Promise<PaybetaProvider[]> {
       '/v2/education/providers',
     );
   }
-
 
   // Get available examination products for an Education provider.
   async getEducationExamTypes(service: string): Promise<unknown> {
@@ -205,37 +205,35 @@ async getCableProviders(): Promise<PaybetaProvider[]> {
     );
   }
 
+  // Get available bouquets for a Cable TV provider.
+  async getCableBouquets(
+    service: string,
+  ): Promise<{ packages: PaybetaDataPackage[] }> {
+    return this.request<{ packages: PaybetaDataPackage[] }>(
+      '/v2/cable/bouquet',
+      {
+        method: 'POST',
+        body: JSON.stringify({ service }),
+      },
+    );
+  }
 
-  
-// Get available bouquets for a Cable TV provider.
-async getCableBouquets(
-  service: string,
-): Promise<{ packages: PaybetaDataPackage[] }> {
-  return this.request<{ packages: PaybetaDataPackage[] }>(
-    '/v2/cable/bouquet',
-    {
-      method: 'POST',
-      body: JSON.stringify({ service }),
-    },
-  );
-}
-
-// Validate a Cable TV smart card / IUC number.
-async validateCableAccount(
-  service: string,
-  smartCardNumber: string,
-): Promise<unknown> {
-  return this.request<unknown>(
-    '/v2/cable/validate',
-    {
-      method: 'POST',
-      body: JSON.stringify({
-        service,
-        smartCardNumber,
-      }),
-    },
-  );
-}
+  // Validate a Cable TV smart card / IUC number.
+  async validateCableAccount(
+    service: string,
+    smartCardNumber: string,
+  ): Promise<unknown> {
+    return this.request<unknown>(
+      '/v2/cable/validate',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          service,
+          smartCardNumber,
+        }),
+      },
+    );
+  }
 
   // Get Paybeta wallet balance.
   async getWalletBalance(): Promise<unknown> {

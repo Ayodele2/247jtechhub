@@ -4,7 +4,7 @@ import {
   ConflictException,
   Inject,
   Injectable,
-  InternalServerErrorException,
+
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
